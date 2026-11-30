@@ -13,7 +13,7 @@
 namespace polyvk { namespace {
 void ck(VkResult r,const char* w){if(r!=VK_SUCCESS)throw std::runtime_error(std::string(w)+" failed: VkResult "+std::to_string(r));}
 std::vector<uint32_t> read_shader(){std::ifstream f(POLYVK_SHADER_PATH,std::ios::binary);if(!f)throw std::runtime_error("Cannot open SPIR-V shader");std::vector<char>b((std::istreambuf_iterator<char>(f)),{});if(b.empty()||b.size()%4)throw std::runtime_error("Invalid SPIR-V file");std::vector<uint32_t>w(b.size()/4);std::memcpy(w.data(),b.data(),b.size());return w;}
-}}
+}
 bool run_vector_add_smoke(std::string& error){
  VkInstance inst{}; VkDevice dev{}; VkBuffer bufs[3]{}; VkDeviceMemory mems[3]{}; VkDescriptorSetLayout dsl{}; VkPipelineLayout pl{}; VkPipeline pipe{}; VkShaderModule module{}; VkDescriptorPool dp{}; VkCommandPool cp{}; VkFence fence{};
  auto cleanup=[&](){if(dev)vkDeviceWaitIdle(dev);if(fence)vkDestroyFence(dev,fence,nullptr);if(cp)vkDestroyCommandPool(dev,cp,nullptr);if(dp)vkDestroyDescriptorPool(dev,dp,nullptr);if(pipe)vkDestroyPipeline(dev,pipe,nullptr);if(module)vkDestroyShaderModule(dev,module,nullptr);if(pl)vkDestroyPipelineLayout(dev,pl,nullptr);if(dsl)vkDestroyDescriptorSetLayout(dev,dsl,nullptr);for(int i=0;i<3;++i){if(bufs[i])vkDestroyBuffer(dev,bufs[i],nullptr);if(mems[i])vkFreeMemory(dev,mems[i],nullptr);}if(dev)vkDestroyDevice(dev,nullptr);if(inst)vkDestroyInstance(inst,nullptr);};
